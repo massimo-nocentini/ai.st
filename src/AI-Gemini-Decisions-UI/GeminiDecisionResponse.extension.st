@@ -10,20 +10,20 @@ GeminiDecisionResponse >> inspectionAnswers: aBuilder [
 		addColumn: (SpStringTableColumn
 				 title: 'Question'
 				 evaluated: [ :answer | answer questionKey ]);
-		addColumn: (SpStringTableColumn
+		addColumn: ((SpStringTableColumn
 				 title: 'Type'
-				 evaluated: [ :answer | answer typeName ]);
+				 evaluated: [ :answer | answer typeName ]) width: 64);
 		addColumn: (SpStringTableColumn
 				 title: 'Answer'
 				 evaluated: [ :answer | answer summaryText ]);
-		addColumn: (SpStringTableColumn
+		addColumn: ((SpStringTableColumn
 				 title: 'Confidence'
 				 evaluated: [ :answer |
-					 GeminiDecisionBarRenderer percentStringFor: answer confidence ]);
-		addColumn: (SpImageTableColumn
+					 GeminiDecisionBarRenderer percentStringFor: answer confidence ]) width: 88);
+		addColumn: ((SpImageTableColumn
 				 title: 'Bar'
 				 evaluated: [ :answer |
-					 GeminiDecisionBarRenderer barFormFor: answer confidence ]);
+					 GeminiDecisionBarRenderer barFormFor: answer confidence ]) width: 136);
 		items: answers values.
 	^ table
 ]

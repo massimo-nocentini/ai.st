@@ -12,23 +12,23 @@ GeminiScoreAnswer >> inspectionRubric: aBuilder [
 			        assoc value } ].
 	table := aBuilder newTable.
 	table
-		addColumn: (SpStringTableColumn
+		addColumn: ((SpStringTableColumn
 				 title: 'Level'
 				 evaluated: [ :row |
 					 row first = self bestLevelIndex
 						 ifTrue: [ '* ' , row first printString ]
-						 ifFalse: [ '  ' , row first printString ] ]);
+						 ifFalse: [ '  ' , row first printString ] ]) width: 56);
 		addColumn: (SpStringTableColumn
 				 title: 'Description'
 				 evaluated: [ :row | row second ]);
-		addColumn: (SpStringTableColumn
+		addColumn: ((SpStringTableColumn
 				 title: 'Probability'
 				 evaluated: [ :row |
-					 GeminiDecisionBarRenderer percentStringFor: row third ]);
-		addColumn: (SpImageTableColumn
+					 GeminiDecisionBarRenderer percentStringFor: row third ]) width: 88);
+		addColumn: ((SpImageTableColumn
 				 title: 'Bar'
 				 evaluated: [ :row |
-					 GeminiDecisionBarRenderer barFormFor: row third ]);
+					 GeminiDecisionBarRenderer barFormFor: row third ]) width: 136);
 		items: rows.
 	^ table
 ]
