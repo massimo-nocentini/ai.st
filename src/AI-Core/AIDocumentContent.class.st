@@ -35,6 +35,12 @@ AIDocumentContent class >> pdfBytes: aByteArray [
 ]
 
 { #category : 'instance creation' }
+AIDocumentContent class >> pdfFile: aFileReference [
+
+	^ self fromFileReference: aFileReference
+]
+
+{ #category : 'instance creation' }
 AIDocumentContent class >> pdfUri: aUriString [
 
 	^ self uri: aUriString mimeType: 'application/pdf'
