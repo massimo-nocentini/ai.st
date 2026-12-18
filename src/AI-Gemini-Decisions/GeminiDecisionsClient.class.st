@@ -178,7 +178,7 @@ GeminiDecisionsClient >> evaluate: aGeminiDecisionRubric on: anInput [
 		           input: anInput
 		           rubric: aGeminiDecisionRubric.
 	request := self buildHttpRequestForPayload: payload.
-	response := transport send: request.
+	response := self transport send: request.
 	^ wireCodec
 		  decodeHttpResponse: response
 		  model: model
@@ -204,7 +204,7 @@ GeminiDecisionsClient >> initialize [
 	super initialize.
 	model := self class defaultModel.
 	endpointUrl := self class defaultEndpointUrl.
-	transport := AIZnHttpTransport new.
+	transport := nil.
 	jsonCodec := nil.
 	wireCodec := GeminiDecisionsCodec new.
 	timeoutSeconds := 30.
@@ -280,7 +280,7 @@ GeminiDecisionsClient >> timeoutSeconds: aNumber [
 { #category : 'accessing' }
 GeminiDecisionsClient >> transport [
 
-	^ transport
+	^ transport ifNil: [ AIHttpTransport default ]
 ]
 
 { #category : 'accessing' }
