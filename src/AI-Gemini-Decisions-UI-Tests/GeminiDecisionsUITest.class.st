@@ -86,3 +86,45 @@ GeminiDecisionsUITest >> testInspectorPresentationsBuildWithoutError [
 	self assert: (choice inspectionDistribution: presenter) items size equals: 2.
 	self assert: (score inspectionRubric: presenter) items size equals: 3
 ]
+
+{ #category : 'tests' }
+GeminiDecisionsUITest >> testGalleryExamplesRunOfflineWithCalibratedAnswers [
+
+	| aNoul aChoice aScore batch ranked rImg rPdf rAudio aVideo rWasm |
+	aNoul := GeminiDecisionsExamples yesNoExample.
+	self assert: aNoul isYes equals: false.
+	self assert: (aNoul threshold: 0.85 ifTrue: [ #defect ] ifFalse: [ #standardReturn ] ifUncertain: [ #ask ])
+		equals: #standardReturn.
+
+	aChoice := GeminiDecisionsExamples choiceExample.
+	self assert: aChoice choiceSymbol equals: #billing.
+	self assert: aChoice confidence >= 0.95.
+
+	aScore := GeminiDecisionsExamples scoreExample.
+	self assert: aScore bestLevelIndex equals: 1.
+	self assert: aScore normalizedScore equals: 0.56.
+
+	batch := GeminiDecisionsExamples multiQuestionBatchExample.
+	self assert: batch answers size equals: 6.
+	self assert: (batch at: #next_action) choiceSymbol equals: #human_escalation.
+
+	ranked := GeminiDecisionsExamples rerankerExample.
+	self assert: ranked size equals: 5.
+	self assert: (ranked first candidate includesSubstring: 'FzfMatcher').
+
+	rImg := GeminiDecisionsExamples multimodalImageExample.
+	self assert: (rImg at: #visible_damage) isYes.
+	self assert: (rImg usage inputTokensForModality: 'image') equals: 258.
+
+	rPdf := GeminiDecisionsExamples multimodalPdfExample.
+	self assert: (rPdf at: #expense_category) choiceSymbol equals: #cloud_infrastructure.
+
+	rAudio := GeminiDecisionsExamples multimodalAudioExample.
+	self assert: (rAudio at: #mentions_launch) isYes.
+
+	aVideo := GeminiDecisionsExamples multimodalVideoComparisonExample.
+	self assert: aVideo choiceSymbol equals: #clip_a.
+
+	rWasm := GeminiDecisionsExamples wasmBrowserExample.
+	self assert: (rWasm at: #transport_used) choiceSymbol equals: #webfetch
+]

@@ -121,6 +121,23 @@ client := (GeminiDecisionsClient withApiKey: 'offline-test')
 
 ---
 
+## Visual Gallery & Runnable Examples
+
+Every query type (`noul`, `choice`, `score`, batched multi-question, single-pass reranker, image/`Form`/`Morph`, PDF, audio/video, and live Chromium WebAssembly) is documented with live screenshots in [**docs/gallery.md**](docs/gallery.md) and packaged as executable offline/live `<example>` methods in `GeminiDecisionsExamples`:
+
+```smalltalk
+GeminiDecisionsExamples multiQuestionBatchExample inspect.
+GeminiDecisionsExamples rerankerExample inspect.
+GeminiDecisionsExamples multimodalImageExample inspect.
+GeminiDecisionsExamples wasmBrowserExample inspect.
+```
+
+![Multi-question GeminiDecisionRubric and calibrated Spec2 Inspector](docs/images/ai-decisions-overview.png)
+
+![Live Chromium WebAssembly execution via AIWebFetchHttpTransport](docs/images/ai-query-wasm-browser.png)
+
+---
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
