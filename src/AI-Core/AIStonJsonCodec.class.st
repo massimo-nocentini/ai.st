@@ -1,5 +1,5 @@
 "
-I am an `AIJsonCodec` backed by Pharo's built-in `STONJSON`, requiring zero external dependencies across Pharo 12 to 15.
+I am an `AIJsonCodec` backed by `AIStrictJsonReader` (strict RFC 8259 decoding — rejecting STON class instantiations, symbols, single-quoted strings, cyclic `@` references, and trailing tokens) and Pharo's built-in `STONJSON` writer, requiring zero external dependencies across Pharo 12 to 15.
 "
 Class {
 	#name : 'AIStonJsonCodec',
@@ -12,12 +12,7 @@ Class {
 { #category : 'decoding' }
 AIStonJsonCodec >> decode: aJsonString [
 
-	(aJsonString isNil or: [ aJsonString isEmpty ]) ifTrue: [
-		AIResponseFormatError signal: 'Cannot decode empty JSON payload.' ].
-	^ [ STONJSON fromString: aJsonString ]
-		  on: Error
-		  do: [ :ex |
-			  AIResponseFormatError signal: 'Invalid JSON payload: ' , ex messageText ]
+	^ AIStrictJsonReader fromString: aJsonString
 ]
 
 { #category : 'encoding' }

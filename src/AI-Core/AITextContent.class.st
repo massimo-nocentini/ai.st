@@ -34,6 +34,15 @@ AITextContent class >> text: aString [
 ]
 
 { #category : 'converting' }
+AITextContent >> asGeminiPartDictionary [
+
+	self validate.
+	^ OrderedDictionary new
+		  at: 'text' put: text;
+		  yourself
+]
+
+{ #category : 'converting' }
 AITextContent >> asJsonDictionary [
 
 	self validate.

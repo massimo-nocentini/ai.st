@@ -83,11 +83,12 @@ GeminiDecisionReranker >> rank: aCollection instructionsBlock: anInstructionsBlo
 	builder := AIInputBuilder new.
 	rubric := GeminiDecisionRubric new.
 	items withIndexDo: [ :candidate :index |
-		| label key text |
+		| label key text encodedText |
 		label := 'Candidate ' , index printString.
 		key := 'candidate_' , index printString.
 		text := (aTextBlock value: candidate) asString.
-		builder line: '[' , label , '] ' , text.
+		encodedText := AIJsonCodec default encode: text.
+		builder line: '[' , label , '] ' , encodedText.
 		rubric
 			score: key
 			instructions: (anInstructionsBlock cull: label cull: index cull: candidate)

@@ -19,6 +19,46 @@ Class {
 }
 
 { #category : 'instance creation' }
+AIUsage class >> fromGeminiUsageMetadata: aDictionary [
+
+	| byModality rawDetails |
+	(aDictionary isNil or: [ aDictionary isDictionary not ]) ifTrue: [ ^ self new ].
+	byModality := OrderedDictionary new.
+	rawDetails := aDictionary at: 'promptTokensDetails' ifAbsent: [
+		              aDictionary at: 'prompt_tokens_details' ifAbsent: [ #(  ) ] ].
+	rawDetails isCollection ifTrue: [
+		rawDetails do: [ :entry |
+			entry isDictionary ifTrue: [
+				| modality tokens |
+				modality := entry at: 'modality' ifAbsent: [ nil ].
+				tokens := entry at: 'tokenCount' ifAbsent: [
+					          entry at: 'token_count' ifAbsent: [ 0 ] ].
+				modality ifNotNil: [
+					byModality at: modality asString asLowercase put: (tokens ifNil: [ 0 ]) ] ] ] ].
+	^ self new
+		  totalInputTokens: ((aDictionary
+				    at: 'promptTokenCount'
+				    ifAbsent: [ aDictionary at: 'prompt_token_count' ifAbsent: [ 0 ] ]) ifNil: [ 0 ]);
+		  totalOutputTokens: ((aDictionary
+				    at: 'candidatesTokenCount'
+				    ifAbsent: [ aDictionary at: 'candidates_token_count' ifAbsent: [ 0 ] ]) ifNil: [ 0 ]);
+		  totalTokens: ((aDictionary
+				    at: 'totalTokenCount'
+				    ifAbsent: [ aDictionary at: 'total_token_count' ifAbsent: [ 0 ] ]) ifNil: [ 0 ]);
+		  totalCachedTokens: ((aDictionary
+				    at: 'cachedContentTokenCount'
+				    ifAbsent: [ aDictionary at: 'cached_content_token_count' ifAbsent: [ 0 ] ]) ifNil: [ 0 ]);
+		  totalToolUseTokens: ((aDictionary
+				    at: 'toolUsePromptTokenCount'
+				    ifAbsent: [ aDictionary at: 'tool_use_prompt_token_count' ifAbsent: [ 0 ] ]) ifNil: [ 0 ]);
+		  totalThoughtTokens: ((aDictionary
+				    at: 'thoughtsTokenCount'
+				    ifAbsent: [ aDictionary at: 'thoughts_token_count' ifAbsent: [ 0 ] ]) ifNil: [ 0 ]);
+		  inputTokensByModality: byModality;
+		  yourself
+]
+
+{ #category : 'instance creation' }
 AIUsage class >> fromJsonDictionary: aDictionary [
 
 	| byModality rawModalities |

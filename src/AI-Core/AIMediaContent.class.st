@@ -62,6 +62,34 @@ AIMediaContent class >> uri: aUriString mimeType: aMimeType [
 ]
 
 { #category : 'converting' }
+AIMediaContent >> asGeminiPartDictionary [
+
+	| inner part |
+	self validate.
+	part := OrderedDictionary new.
+	data
+		ifNotNil: [
+			inner := OrderedDictionary new
+				         at: 'mimeType' put: mimeType asString asLowercase;
+				         at: 'data' put: data;
+				         yourself.
+			part at: 'inlineData' put: inner ]
+		ifNil: [
+			inner := OrderedDictionary new
+				         at: 'mimeType' put: mimeType asString asLowercase;
+				         at: 'fileUri' put: uri;
+				         yourself.
+			part at: 'fileData' put: inner ].
+	resolution ifNotNil: [
+		part
+			at: 'mediaResolution'
+			put: (OrderedDictionary new
+					 at: 'level' put: 'MEDIA_RESOLUTION_' , resolution asString asUppercase;
+					 yourself) ].
+	^ part
+]
+
+{ #category : 'converting' }
 AIMediaContent >> asJsonDictionary [
 
 	| dict |

@@ -48,7 +48,28 @@ AIHttpAndCodecTest >> testStonJsonCodecRoundTripAndInvalidJson [
 	self assert: (decoded at: 'items') asArray equals: #( 'a' 'b' ).
 
 	self should: [ codec decode: '' ] raise: AIResponseFormatError.
-	self should: [ codec decode: '{not-json' ] raise: AIResponseFormatError
+	self should: [ codec decode: '{not-json' ] raise: AIResponseFormatError.
+	"Must strictly reject STON class syntax, symbols, single-quotes, cyclic @1 refs, leading zeros, Unicode digits, float overflow, and trailing garbage (in both AIStonJsonCodec and active AIJsonCodec default / SimdJSON)"
+	#( 'Object{}' 'Point[1,2]' '{"a":Time["10:00:00"]}' '[1,@1]' '#symbol' '''single''' '01' '1.' '1e400' '-1e400' '{"a":1} trailing' )
+		do: [ :invalid |
+			self
+				should: [ codec decode: invalid ]
+				raise: AIResponseFormatError ].
+	self
+		should: [ AIJsonCodec default decode: '{"a":"x"} trailing' ]
+		raise: AIResponseFormatError.
+	self
+		should: [ codec decode: '1' , (Character value: 16r0661) asString ]
+		raise: AIResponseFormatError.
+
+	"Scientific notation exponents with uppercase E and explicit + / - signs must decode accurately"
+	decoded := codec decode: '[1.5e+3, 1E5, 1e+20, 1.5E-3, -2.5E+2, 0e0]'.
+	self assert: ((decoded at: 1) - 1500.0) abs < 1.0e-9.
+	self assert: ((decoded at: 2) - 100000.0) abs < 1.0e-6.
+	self assert: ((decoded at: 3) - 1.0e20) abs < 1.0e8.
+	self assert: ((decoded at: 4) - 0.0015) abs < 1.0e-12.
+	self assert: ((decoded at: 5) - -250.0) abs < 1.0e-9.
+	self assert: ((decoded at: 6) - 0.0) abs < 1.0e-12
 ]
 
 { #category : 'tests' }

@@ -16,6 +16,12 @@ AIContentBlock >> asAIContentBlocks [
 ]
 
 { #category : 'converting' }
+AIContentBlock >> asGeminiPartDictionary [
+
+	self subclassResponsibility
+]
+
+{ #category : 'converting' }
 AIContentBlock >> asJsonDictionary [
 
 	self subclassResponsibility

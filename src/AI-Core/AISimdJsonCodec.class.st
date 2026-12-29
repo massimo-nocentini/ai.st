@@ -25,14 +25,22 @@ AISimdJsonCodec class >> isAvailable [
 { #category : 'decoding' }
 AISimdJsonCodec >> decode: aJsonString [
 
-	| readerClass |
-	(aJsonString isNil or: [ aJsonString isEmpty ]) ifTrue: [
+	| trimmed readerClass reader value |
+	(aJsonString isNil or: [ aJsonString isString not ]) ifTrue: [
+		AIResponseFormatError signal: 'JSON payload must be a String.' ].
+	trimmed := aJsonString trimBoth.
+	trimmed isEmpty ifTrue: [
 		AIResponseFormatError signal: 'Cannot decode empty JSON payload.' ].
 	readerClass := Smalltalk globals at: #SimdJSONReader ifAbsent: [
 		               AIConfigurationError signal: 'SimdJSONReader is not loaded in this image.' ].
-	^ [ readerClass fromString: aJsonString ]
+	^ [
+		  reader := readerClass on: trimmed readStream.
+		  value := reader next.
+		  reader failIfNotAtEnd.
+		  value ]
 		  on: Error
 		  do: [ :ex |
+			  (ex isKindOf: AIResponseFormatError) ifTrue: [ ex pass ].
 			  AIResponseFormatError signal: 'Invalid JSON payload: ' , ex messageText ]
 ]
 

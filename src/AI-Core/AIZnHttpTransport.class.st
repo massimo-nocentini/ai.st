@@ -43,30 +43,32 @@ AIZnHttpTransport >> send: anAIHttpRequest [
 		znClient headerAt: key put: value ].
 	(self buildEntityFor: anAIHttpRequest) ifNotNil: [ :entity | znClient entity: entity ].
 
-	[
-	anAIHttpRequest method = #POST
-		ifTrue: [ znClient post ]
-		ifFalse: [
-			anAIHttpRequest method = #GET
-				ifTrue: [ znClient get ]
-				ifFalse: [
-					anAIHttpRequest method = #DELETE
-						ifTrue: [ znClient delete ]
-						ifFalse: [
-							anAIHttpRequest method = #PUT
-								ifTrue: [ znClient put ]
-								ifFalse: [
-									AIValidationError signal:
-										'Unsupported HTTP method: ' , anAIHttpRequest method asString ] ] ] ] ]
-		on: Error
-		do: [ :ex |
-			(ex isKindOf: AIError) ifTrue: [ ex pass ].
-			AIError signal: 'HTTP transport failure: ' , ex messageText ].
+	^ [
+		  [
+			  anAIHttpRequest method = #POST
+				  ifTrue: [ znClient post ]
+				  ifFalse: [
+					  anAIHttpRequest method = #GET
+						  ifTrue: [ znClient get ]
+						  ifFalse: [
+							  anAIHttpRequest method = #DELETE
+								  ifTrue: [ znClient delete ]
+								  ifFalse: [
+									  anAIHttpRequest method = #PUT
+										  ifTrue: [ znClient put ]
+										  ifFalse: [
+											  AIValidationError signal:
+												  'Unsupported HTTP method: ' , anAIHttpRequest method asString ] ] ] ] ]
+			  on: Error
+			  do: [ :ex |
+				  (ex isKindOf: AIError) ifTrue: [ ex pass ].
+				  AIError signal: 'HTTP transport failure: ' , ex messageText ].
 
-	znResponse := znClient response.
-	bodyString := znClient contents ifNil: [ '' ].
-	^ AIHttpResponse
-		  statusCode: znResponse code
-		  body: bodyString
-		  headers: (self extractHeadersFrom: znResponse)
+		  znResponse := znClient response.
+		  bodyString := znClient contents ifNil: [ '' ].
+		  AIHttpResponse
+			  statusCode: znResponse code
+			  body: bodyString
+			  headers: (self extractHeadersFrom: znResponse) ]
+		  ensure: [ [ znClient close ] on: Error do: [ ] ]
 ]
