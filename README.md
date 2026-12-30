@@ -1,12 +1,15 @@
 # ai.st
 
-A clean, modular, pure-Smalltalk AI toolkit for Pharo (Pharo 12–15, tailored for our **Pharo Batteries** image with zero hard external dependencies).
+A clean, modular, pure-Smalltalk AI toolkit for Pharo (Pharo 12–15, native and WebAssembly, tailored for **Pharo Batteries** with zero hard external Metacello dependencies and zero C VM coupling).
 
-It provides a zero-VM-coupling Smalltalk AI toolkit across four composable layers:
+It provides five composable layers:
 1. **Google [Gemini Decisions API](https://aistudio.google.com/docs/decisions-api)** (`POST /v1beta/decisions`) — evaluating up to **1,000 batched typed questions** (`noul`, `choice`, `score`) over shared multimodal input (text, JSON, images, `Form`/`Morph` screenshots, audio, video, PDFs) in a single forward pass with **zero output tokens** and calibrated probabilities, including single-pass top-$K$ semantic reranking (`GeminiDecisionReranker`).
-2. **Embeddings & Local SIMD / SQLite Hybrid Vector Search** (`AI-Embeddings`, `AI-Gemini-Embeddings`) — `GeminiEmbeddingsClient` (`:embedContent` & `:batchEmbedContents`, defaulting to `gemini-embedding-001` at `768` dims), `AIVectorMath` (`FloatArrayPlugin` `dot:` + `MatrixVM` 4x4-tiled SIMD `primitiveGemmF32`), `AIMemoryEmbeddingStore`, and `AISQLiteEmbeddingStore` (IEEE-754 little-endian `Float32Array` BLOBs in `SQLitePlugin` + SHA-256 content-hash deduplication + FTS5 `bm25()` + Reciprocal Rank Fusion + Decisions reranking).
+2. **Embeddings & Local SIMD / SQLite Hybrid Vector Search** (`AI-Embeddings`, `AI-Gemini-Embeddings`) — `GeminiEmbeddingsClient` (`:embedContent` & `:batchEmbedContents`, defaulting to `gemini-embedding-001` at `768` dims), `AIVectorMath` (`FloatArrayPlugin` `dot:` + `MatrixVM` 4×4-tiled SIMD `primitiveGemmF32`), `AIMemoryEmbeddingStore`, and `AISQLiteEmbeddingStore` (IEEE-754 little-endian `Float32Array` BLOBs in `SQLitePlugin` + SHA-256 content-hash deduplication + FTS5 `bm25()` + Reciprocal Rank Fusion + Decisions reranking).
 3. **Structured Extraction** (`AI-Structured`) — `AISchema` fluent JSON Schema DSL and order-preserving validator, `AIStructuredObjectMapper`, and `GeminiStructuredClient` (`:generateContent` with `responseJsonSchema`, defaulting to `gemini-3.5-flash-lite` and skipping thinking parts automatically).
 4. **Batched `Collection` & Opt-In `LazySequence` Extensions** (`AI-Collections`, opt-in group `Lazy` / `AI-Lazy`) — `selectByDecision:threshold:`, `rejectByDecision:threshold:`, `groupedByDecision:criteria:`, `rerankedByDecision:top:`, `nearestByEmbeddingTo:top:`, `extractAllWithSchema:instructions:`, and `lazySelectByDecision:threshold:`.
+5. **Multi-Turn Gemini Chat & Consent-Gated Live Pharo MCP Agent** (`AI-Gemini-Chat`, `AI-Gemini-Chat-UI`) — `GeminiChatClient`, `GeminiChatSession`, `AIToolRegistry`, `AIMcpToolBridge`, and Spec2 `AIChatPresenter` (`Tools -> Gemini Live Image Chat`), preserving Gemini 3.x/4.x `thoughtSignature` tokens verbatim, supporting multimodal `functionResponse.parts` (`pharo_screenshot` PNGs), local `AISchema` tools, and zero-dependency dynamic bridging to [**`mcp.st`**](https://github.com/massimo-nocentini/mcp.st) (`MCPPharoServer` in-image loopback and external stdio/HTTP `MCPClient` servers) with fail-closed non-modal inline user consent.
+
+![In-Image Gemini Live Image Chat & MCP Agent](docs/images/gallery-06-gemini-live-image-chat.png)
 
 ---
 
@@ -19,15 +22,16 @@ It provides a zero-VM-coupling Smalltalk AI toolkit across four composable layer
 | `AI-Embeddings` | `Embeddings` | `AI-Core` | SIMD `Float32Array` cosine math (`AIVectorMath`: `FloatArrayPlugin` `dot:` + `MatrixVM` 4×4-tiled `primitiveGemmF32`), column-major `AIMemoryEmbeddingStore`, and persistent `AISQLiteEmbeddingStore` (SQLite BLOBs + FTS5 `bm25()` + Reciprocal Rank Fusion + 1-pass Decisions reranking). |
 | `AI-Gemini-Embeddings` | `Gemini-Embeddings` | `AI-Core`, `AI-Embeddings` | `GeminiEmbeddingsClient` and `GeminiEmbeddingsCodec` (`:embedContent` & `:batchEmbedContents`, defaulting to `gemini-embedding-001` at `768` dims, with `gemini-embedding-2` task prefix formatting). |
 | `AI-Structured` | `Structured` | `AI-Core` | `AISchema` JSON Schema builder/validator (`forClass:` `<aiField:...>` pragmas), safe `AIStructuredObjectMapper`, and `GeminiStructuredClient` (`:generateContent` with `responseJsonSchema`, defaulting to `gemini-3.5-flash-lite`). |
+| `AI-Gemini-Chat` | `Gemini-Chat`, `headless` | `AI-Core`, `AI-Structured` | Multi-turn `:generateContent` chat & function-calling agent loop (`GeminiChatClient`, `GeminiChatSession`, `GeminiChatCodec`, `GeminiChatMessage`, `AIToolRegistry`, `AIMcpToolBridge`, `AIJsonValueSanitizer`) with verbatim `thoughtSignature` echoing, multimodal tool outputs, per-round atomic history commit, isolated turn-worker cancellation, and fail-closed tool consent. |
 | `AI-Collections` | `Collections` | `AI-Gemini-Decisions`, `AI-Gemini-Embeddings`, `AI-Structured` | Single-pass batched `Collection` extensions (`selectByDecision:threshold:`, `rejectByDecision:threshold:`, `groupedByDecision:criteria:`, `rerankedByDecision:top:`, `nearestByEmbeddingTo:top:`, `extractAllWithSchema:instructions:`). |
 | `AI-Lazy` | `Lazy` *(opt-in)* | `AI-Collections`, `lazy.st` | Chunked batch-lazy `LazySequence` stages (`lazySelectByDecision:threshold:`, `lazyRejectByDecision:threshold:`, `lazyExtractWithSchema:instructions:`). |
-| `AI-Gemini-Decisions-UI` & `AI-Toolkit-UI` | `UI` | `AI-Collections` | `Form` / `Morph` PNG multimodal bridges and Spec2 Inspector calibrated probability-bar, hybrid similarity-bar, embedding store, and structured-extraction views. |
-| `AI-*-Tests` | `Tests`, `headless`, `Lazy` | *(matching runtime)* | Offline SUnit suites verifying all codecs, vector math, SQLite atomicity/reopen, JSON Schema validation, object mapping, batched `Collection`/`LazySequence` operators, and Spec2 UI views across Pharo 12–15. |
+| `AI-Gemini-Decisions-UI`, `AI-Toolkit-UI` & `AI-Gemini-Chat-UI` | `UI` | `AI-Collections`, `AI-Gemini-Chat` | `Form` / `Morph` PNG multimodal bridges, Spec2 `AIChatPresenter` (`Tools -> Gemini Live Image Chat`) with inline non-modal `Approve`/`Deny` consent bar & vector `GeminiChatStatusPillRenderer` badges, and Spec2 Inspector views for decisions, embeddings, structured extraction, and chat sessions. |
+| `AI-*-Tests` | `Tests`, `headless`, `Lazy` | *(matching runtime)* | Offline SUnit suites verifying all codecs (`AIStonJsonCodec` & `AISimdJsonCodec` parity), vector math, SQLite atomicity, JSON Schema validation, multi-turn chat/MCP function calling, cancellation races, batched `Collection`/`LazySequence` operators, and Spec2 UI views across Pharo 12–15. |
 
 ### Batteries Integration
 - **JSON**: `AIJsonCodec default` automatically uses **`SimdJSON`** (`AISimdJsonCodec`) when loaded with an active backend in a Batteries image, and falls back seamlessly to built-in `STONJSON` (`AIStonJsonCodec`) on stock Pharo.
-- **Native & WebAssembly**: `AIHttpTransport default` resolves dynamically on each call — automatically selecting **`AIWebFetchHttpTransport`** (via `WebFetchPlugin` / browser `fetch()`, zero `WebFetchZinc install` needed!) when running on WebAssembly, and **`AIZnHttpTransport`** (`ZnClient`) on native VMs. Because the Gemini Decisions API allows direct CORS `POST` with `x-goog-api-key`, all query types work straight from the browser Batteries image once you configure `GeminiDecisionsClient default apiKey: '...'`. For offline testing or custom proxies, inject an `AIBlockHttpTransport`.
-- **Headless / Server / Wasm**: load group `'headless'` to get `AI-Core`, `AI-Gemini-Decisions`, and all non-UI tests with zero Spec2/Morphic UI dependencies.
+- **Native & WebAssembly**: `AIHttpTransport default` resolves dynamically on each call — automatically selecting **`AIWebFetchHttpTransport`** (via `WebFetchPlugin` / browser `fetch()`, zero `WebFetchZinc install` needed!) when running on WebAssembly, and **`AIZnHttpTransport`** (`ZnClient`) on native VMs.
+- **Headless / Server / Wasm**: load group `'headless'` to get `AI-Core`, `AI-Gemini-Decisions`, `AI-Embeddings`, `AI-Gemini-Embeddings`, `AI-Structured`, `AI-Collections`, `AI-Gemini-Chat`, and all non-UI tests with zero Spec2/Morphic UI dependencies.
 
 ---
 
@@ -53,9 +57,23 @@ Metacello new
 
 ## Quickstart
 
-Set `GEMINI_API_KEY` in your environment (or pass an explicit key via `GeminiDecisionsClient withApiKey: '...'`).
+Set `GEMINI_API_KEY` in your environment (or pass an explicit key via `withApiKey: '...'`).
 
-### 1. Reusable Composable Rubric & Calibrated Control Flow
+### 1. Multi-Turn Live Image Chat & MCP Agent (`AIChatPresenter` / `GeminiChatSession`)
+```smalltalk
+"Open the interactive Spec2 chat workbench (World Menu -> Tools -> Gemini Live Image Chat):"
+AIChatPresenter open.
+
+"Or script a consent-gated live Pharo MCP agent session (requires mcp.st loaded):"
+session := GeminiChatSession forLivePharoWithProfile: #development.
+session toolApprovalBlock: [ :call :decl |
+	decl isReadOnly or: [ call toolName = 'pharo_run_tests' ] ].
+
+answer := session send:
+	'Search for AIVectorMath, inspect its methods, and run AI-Embeddings-Tests in-image.'.
+```
+
+### 2. Reusable Composable Rubric & Calibrated Control Flow (`GeminiDecisionsClient`)
 ```smalltalk
 rubric := GeminiDecisionRubric new
 	yesNo: #is_damaged instructions: 'Did the item arrive damaged?';
@@ -78,74 +96,48 @@ result := GeminiDecisionsClient default
 	ifTrue: [ 'Open replacement' ]
 	ifFalse: [ 'Close as non-damaged' ]
 	ifUncertain: [ 'Escalate to human review' ].
-
-(result at: #queue)
-	minConfidence: 0.75
-	route: {
-		#replacements -> [ 'Route to replacements' ].
-		#billing      -> [ 'Route to billing' ] }
-	otherwise: [ 'Route to human triage' ].
-
-(result at: #urgency) normalizedScore. "0.0 to 1.0"
 ```
 
-### 2. Multimodal Inputs (`Form`, `Morph`, PDF, Audio, Video, Structured JSON)
+### 3. Embeddings + Local SQLite FTS5 Hybrid Vector Search & Reranking
 ```smalltalk
-input := AIInputBuilder build: [ :b |
-	b
-		jsonLine: (OrderedDictionary new at: 'order_id' put: 8821; yourself);
-		line: 'UI screenshot attached:';
-		morph: World resolution: 'low' ].
+store := AISQLiteEmbeddingStore open: 'pharo-docs.sqlite'.
+store indexAll: architectureDocs key: #first text: #second metadata: nil.
 
-answer := GeminiDecisionsClient default
-	yesNo: 'Does the screenshot show an overlapping dialog or clipped text?'
-	on: input.
+matches := store
+	hybridSearchAndRerank: 'Float32Array SIMD cosine FTS5'
+	candidates: 20
+	top: 4.
 ```
 
-### 3. Single-Pass Batched Top-K Semantic Reranking (e.g. `fzf.st` candidates)
-Evaluates up to 1,000 candidates in **one single API call** instead of looping per item:
+### 4. Schema-Constrained Structured Extraction & Batched `Collection` Pipelines
 ```smalltalk
-ranked := GeminiDecisionsClient default reranker
-	rank: topCandidates
-	query: 'Smith-Waterman fuzzy search'
-	using: [ :each | each printString ].
+schema := AISchema forClass: AISampleBugDiagnosis.
+diagnosis := GeminiStructuredClient default
+	extract: schema
+	as: AISampleBugDiagnosis
+	instructions: 'Extract affected VM subsystem, severity, and stack frame count.'
+	on: 'Crash in SpurPlanningCompactor>>#forwardMobileObjects (14 stack frames).'.
 
-ranked first candidate.
-ranked first score.
-```
-
-### 4. 100% Offline Testing with `AIBlockHttpTransport`
-```smalltalk
-transport := AIBlockHttpTransport returningJson:
-	'{"answers":{"ok":{"type":"noul","noul":0.97,"confidence":0.97}}}'.
-
-client := (GeminiDecisionsClient withApiKey: 'offline-test')
-	transport: transport;
-	yourself.
-
-(client yesNo: 'Is this valid?' on: 'sample') probability. "0.97"
+regressions := vmIssues
+	selectByDecision: 'Is this a reproducible VM memory or JIT regression?'
+	threshold: 0.85.
 ```
 
 ---
 
 ## Visual Gallery & Runnable Examples
 
-Every query type (`noul`, `choice`, `score`, batched multi-question, single-pass reranker, image/`Form`/`Morph`, PDF, audio/video, and live Chromium WebAssembly) is documented with live screenshots in [**docs/gallery.md**](docs/gallery.md) and packaged as executable offline/live `<example>` methods in `GeminiDecisionsExamples`:
+Every feature pillar and multimodal query type is documented with `1920×1080` live screenshots in [**docs/gallery.md**](docs/gallery.md):
 
-```smalltalk
-GeminiDecisionsExamples multiQuestionBatchExample inspect.
-GeminiDecisionsExamples rerankerExample inspect.
-GeminiDecisionsExamples multimodalImageExample inspect.
-GeminiDecisionsExamples wasmBrowserExample inspect.
-```
+![1. Gemini Decisions API & Multimodal Inputs](docs/images/gallery-01-decisions-and-multimodal.png)
 
-![Multi-question GeminiDecisionRubric and calibrated Spec2 Inspector](docs/images/ai-decisions-overview.png)
+![2. Embeddings + SQLite FTS5 BM25 Hybrid Vector Search & SIMD Cosine Inspector](docs/images/gallery-02-embeddings-hybrid-search.png)
 
-![Embeddings + SQLite FTS5 BM25 Hybrid Vector Search & SIMD Cosine Inspector](docs/images/ai-embeddings-hybrid-inspector.png)
+![3. Schema-Constrained Structured JSON Extraction & Hydrated Smalltalk Objects](docs/images/gallery-03-structured-extraction.png)
 
-![Schema-Constrained Structured JSON Extraction & Hydrated Smalltalk Objects](docs/images/ai-structured-extraction-inspector.png)
+![4. Idiomatic Collection & LazySequence AI Pipelines](docs/images/gallery-04-collections-and-lazy-pipelines.png)
 
-![Live Chromium WebAssembly execution via AIWebFetchHttpTransport](docs/images/ai-query-wasm-browser.png)
+![5. Live Chromium WebAssembly Execution via AIWebFetchHttpTransport](docs/images/ai-query-wasm-browser.png)
 
 ---
 
