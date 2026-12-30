@@ -30,7 +30,7 @@ It provides five composable layers:
 
 ### Batteries Integration
 - **JSON**: `AIJsonCodec default` automatically uses **`SimdJSON`** (`AISimdJsonCodec`) when loaded with an active backend in a Batteries image, and falls back seamlessly to built-in `STONJSON` (`AIStonJsonCodec`) on stock Pharo.
-- **Native & WebAssembly**: `AIHttpTransport default` resolves dynamically on each call — automatically selecting **`AIWebFetchHttpTransport`** (via `WebFetchPlugin` / browser `fetch()`, zero `WebFetchZinc install` needed!) when running on WebAssembly, and **`AIZnHttpTransport`** (`ZnClient`) on native VMs.
+- **Native & WebAssembly (`91/91` SUnit tests passing directly on `pharo.wasm`)**: `AIHttpTransport default` resolves dynamically on each call — automatically selecting **`AIWebFetchHttpTransport`** (via `WebFetchPlugin` / browser `fetch()`, zero `WebFetchZinc install` needed!) when running on WebAssembly, and **`AIZnHttpTransport`** (`ZnClient`) on native VMs. Inside `pharo-web.wasm` (`world.html`), all five `ai.st` layers run with Wasm SIMD128 (`SimdJSONPlugin`, `FloatArrayPlugin`, `MatrixVM`), in-Wasm `SQLitePlugin` FTS5 + `exportBytes`/`fromBytes`, in-image `MCPPharoServer` (`MCPLoopbackTransport`), and outbound CORS `MCPStreamableHttpClientTransport` (`WebFetch`).
 - **Headless / Server / Wasm**: load group `'headless'` to get `AI-Core`, `AI-Gemini-Decisions`, `AI-Embeddings`, `AI-Gemini-Embeddings`, `AI-Structured`, `AI-Collections`, `AI-Gemini-Chat`, and all non-UI tests with zero Spec2/Morphic UI dependencies.
 
 ---
@@ -137,7 +137,9 @@ Every feature pillar and multimodal query type is documented with `1920×1080` l
 
 ![4. Idiomatic Collection & LazySequence AI Pipelines](docs/images/gallery-04-collections-and-lazy-pipelines.png)
 
-![5. Live Chromium WebAssembly Execution via AIWebFetchHttpTransport](docs/images/ai-query-wasm-browser.png)
+![5. Browser WebAssembly Live Image Chat & Hybrid Remote + In-Image MCP](docs/images/gallery-07-wasm-live-image-chat-mcp.png)
+
+![6. Browser WebAssembly SQLite FTS5, SIMD128 Vector Search & Structured Extraction](docs/images/gallery-08-wasm-sqlite-simd-and-structured.png)
 
 ---
 

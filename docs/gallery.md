@@ -4,7 +4,7 @@ Every capability across **`ai.st`** and its zero-coupling two-way bridge to [**`
 
 ---
 
-## Part I — 6-Pillar Toolkit Showcase (`ModernMorphic` Light Theme)
+## Part I — 8-Scene Toolkit Showcase (Native & Browser WebAssembly, `ModernMorphic` Light Theme)
 
 ### 1. Calibrated Gemini Decisions API (`noul` / `choice` / `score`) & Multimodal Inputs
 Evaluates 6 typed rubric questions in **one 0-output-token HTTP request** over multimodal content (`JSON` + text + live Pharo `Form` / `Morph` PNGs, PDFs, audio, and video), inspected via the custom Spec2 `Decisions` and `Distribution` probability-bar tabs:
@@ -45,6 +45,20 @@ Dual-protocol MCP (`2026-07-28` stateless `server/discover` & `2025-11-25` state
 `AIChatPresenter` (`Tools -> Gemini Live Image Chat`) driving a live multi-turn session with verbatim `thoughtSignature` echoing — hot-compiling `AIVectorMath class>>#cosineDistanceBetween:and:`, defining and running an SUnit `TestCase` in-image (`1/1 passed`), evaluating a live `AIMemoryEmbeddingStore` `Float32Array` SIMD query (`obj_1`), inspecting its live heap slots (`pharo_inspect`), and pausing on the spoof-proof non-modal inline `Approve` / `Deny` consent bar:
 
 ![6. In-Image Gemini Live Image Chat & MCP Agent](images/gallery-06-gemini-live-image-chat.png)
+
+---
+
+### 7. Browser WebAssembly (`world.html` + `pharo-web.wasm`): Live Image Chat & Hybrid Remote + In-Image MCP
+Captured live inside Chromium running `world.html` (`pharo-web.wasm`). `AIChatPresenter` sends real browser CORS `fetch()` calls via `AIWebFetchHttpTransport`, bridging **both** a remote Streamable HTTP `MCPClient` (`MCPStreamableHttpClientTransport` via `WebFetch` calling `wasm_runtime_docs`) and the in-image `MCPPharoServer` (`MCPLoopbackTransport`) — hot-compiling `AIWebFetchHttpTransport class>>#wasmRuntimeBadge`, defining and running `AIWasmLiveAgentTest` SUnit live in WebAssembly (`1/1 passed` in `2 ms`), inspecting live Wasm heap handle `obj_1`, and pausing Turn 3 on the inline `Approve` / `Deny` consent bar:
+
+![7. Browser WebAssembly Live Image Chat & Hybrid MCP](images/gallery-07-wasm-live-image-chat-mcp.png)
+
+---
+
+### 8. Browser WebAssembly (`world.html` + `pharo-web.wasm`): Wasm SQLite FTS5, SIMD128 Vector Search & Structured Extraction
+Captured live inside Chromium `world.html` (`pharo-web.wasm`). `AISQLiteEmbeddingStore memory` combines `:batchEmbedContents` over `AIWebFetchHttpTransport`, in-Wasm `SQLitePlugin` FTS5 `bm25()`, Wasm SIMD128 `Float32Array` cosine (`MatrixVM` / `FloatArrayPlugin`), RRF, single-pass `/v1beta/decisions` reranking, and portable `store exportBytes` (`32,768` bytes), alongside `GeminiStructuredClient` + Wasm `SimdJSONPlugin` hydrating `AISampleBugDiagnosis`:
+
+![8. Browser WebAssembly SQLite FTS5, SIMD128 & Structured Extraction](images/gallery-08-wasm-sqlite-simd-and-structured.png)
 
 ---
 

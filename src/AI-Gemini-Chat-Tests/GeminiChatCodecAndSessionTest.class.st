@@ -872,10 +872,12 @@ GeminiChatCodecAndSessionTest >> testCombinedLivePharoLoopbackAndExternalSubproc
 	hasMcp := (Smalltalk globals includesKey: #MCPPharoServer) and: [
 		          (Smalltalk globals includesKey: #MCPSubprocessClientTransport) and: [
 			          Smalltalk globals includesKey: #MCPClient ] ].
-	isWindows := [ OSPlatform current isWindows ] on: Error do: [ false ].
-	(hasMcp and: [ isWindows not ]) ifFalse: [ ^ self ].
-
+	hasMcp ifFalse: [ ^ self ].
 	subprocessTransportClass := Smalltalk globals at: #MCPSubprocessClientTransport.
+	((subprocessTransportClass respondsTo: #isSupportedOnCurrentPlatform)
+		 ifTrue: [ subprocessTransportClass isSupportedOnCurrentPlatform ]
+		 ifFalse: [ ([ OSPlatform current isWindows ] on: Error do: [ false ]) not ])
+		ifFalse: [ ^ self ].
 	mcpClientClass := Smalltalk globals at: #MCPClient.
 	posixClass := Smalltalk globals at: #MCPPosixSyncLibrary.
 	script := 'import sys, json
@@ -1388,10 +1390,12 @@ GeminiChatCodecAndSessionTest >> testMcpJsonRpcErrorDoesNotCloseOrRespawnStatefu
 	"2. Live stateful Python stdio subprocess check when mcp.st is loaded: Round 1 triggers JSON-RPC -32602, Round 2 calls validly and MUST hit the exact same child PID and counter!"
 	hasMcp := (Smalltalk globals includesKey: #MCPSubprocessClientTransport) and: [
 		          Smalltalk globals includesKey: #MCPClient ].
-	isWindows := [ OSPlatform current isWindows ] on: Error do: [ false ].
-	(hasMcp and: [ isWindows not ]) ifFalse: [ ^ self ].
-
+	hasMcp ifFalse: [ ^ self ].
 	subprocessClass := Smalltalk globals at: #MCPSubprocessClientTransport.
+	((subprocessClass respondsTo: #isSupportedOnCurrentPlatform)
+		 ifTrue: [ subprocessClass isSupportedOnCurrentPlatform ]
+		 ifFalse: [ ([ OSPlatform current isWindows ] on: Error do: [ false ]) not ])
+		ifFalse: [ ^ self ].
 	mcpClientClass := Smalltalk globals at: #MCPClient.
 	script := 'import os, sys, json
 counter = 10
